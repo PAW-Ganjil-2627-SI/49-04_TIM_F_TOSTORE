@@ -58,8 +58,7 @@
 
                         <form action="{{ route('ekspedisi.destroy', $ekspedisi) }}"
                               method="POST"
-                              style="display:inline"
-                              onsubmit="return confirm('Yakin ingin menghapus data ekspedisi?')">
+                              style="display:inline">
                             @csrf
                             @method('DELETE')
 
