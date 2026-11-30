@@ -9,115 +9,126 @@
 
     <div class="checkout-heading">
         <h1>Pembayaran</h1>
-        <p>Periksa kembali pesananmu sebelum melanjutkan.</p>
+        <p>Periksa rincian pesanan dan pilih metode pembayaran.</p>
     </div>
 
-    <div class="checkout-container">
+    <form action="{{ route('customer.konfirmasi') }}" method="POST">
+        @csrf
 
-        <div class="checkout-left">
+        <div class="checkout-container">
 
-            <div class="checkout-card">
-                <h2>Detail Pesanan</h2>
+            <div class="checkout-left">
 
-                <div class="product-summary">
-                    <div class="product-placeholder">Produk</div>
+                <div class="checkout-card">
+                    <h2>Informasi Pengiriman</h2>
 
-                    <div>
-                        <strong>Wireless Headphone</strong>
-                        <p>Jumlah: 1</p>
-                        <span>Rp300.000</span>
+                    <div class="address-box">
+                        <strong>Naili Samrotul Masroh</strong>
+                        <span>0812-3456-7890</span>
+
+                        <p>
+                            Jl. Telekomunikasi, Terusan Buahbatu,
+                            Kabupaten Bandung, Jawa Barat.
+                        </p>
+
+                        <span class="address-label">Alamat Utama</span>
+                    </div>
+
+                    <div class="payment-shipping-info">
+                        <p>Jasa Ekspedisi</p>
+                        <strong>{{ $namaEkspedisi }}</strong>
+
+                        <p>Ongkos Kirim</p>
+                        <strong>Rp{{ number_format($ongkir, 0, ',', '.') }}</strong>
                     </div>
                 </div>
-            </div>
 
-            <div class="checkout-card">
-                <h2>Metode Pembayaran</h2>
+                <div class="checkout-card">
+                    <h2>Metode Pembayaran</h2>
 
-                <p class="card-description">
-                    Pilih metode pembayaran yang tersedia.
-                </p>
+                    <p class="card-description">
+                        Pilih metode pembayaran yang tersedia.
+                    </p>
 
-                <div class="shipping-options">
+                    <div class="payment-options">
 
-                    <label class="shipping-option">
-                        <input type="radio" name="metode" value="Transfer Bank" checked>
-                        <div class="shipping-info">
+                        <label class="payment-option">
+                            <input type="radio" name="metode_pembayaran" value="Transfer Bank" required>
                             <div>
                                 <strong>Transfer Bank</strong>
+                                <p>Melalui transfer rekening bank.</p>
                             </div>
-                            <p>Pembayaran melalui transfer bank.</p>
-                        </div>
-                    </label>
+                        </label>
 
-                    <label class="shipping-option">
-                        <input type="radio" name="metode" value="E-Wallet">
-                        <div class="shipping-info">
+                        <label class="payment-option">
+                            <input type="radio" name="metode_pembayaran" value="E-Wallet">
                             <div>
                                 <strong>E-Wallet</strong>
+                                <p>Melalui dompet digital.</p>
                             </div>
-                            <p>Pembayaran melalui dompet digital.</p>
-                        </div>
-                    </label>
+                        </label>
 
-                    <label class="shipping-option">
-                        <input type="radio" name="metode" value="COD">
-                        <div class="shipping-info">
+                        <label class="payment-option">
+                            <input type="radio" name="metode_pembayaran" value="COD">
                             <div>
-                                <strong>COD</strong>
+                                <strong>Cash on Delivery (COD)</strong>
+                                <p>Bayar ketika pesanan diterima.</p>
                             </div>
-                            <p>Bayar ketika pesanan diterima.</p>
+                        </label>
+
+                    </div>
+
+                    @error('metode_pembayaran')
+                        <p class="error-message">{{ $message }}</p>
+                    @enderror
+
+                    <p class="simulation-note">
+                        Metode pembayaran ini merupakan simulasi untuk keperluan proyek.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="checkout-right">
+
+                <div class="checkout-card order-summary">
+                    <h2>Ringkasan Pembayaran</h2>
+
+                    <div class="product-summary">
+                        <div class="product-placeholder">Produk</div>
+
+                        <div>
+                            <strong>Wireless Headphone</strong>
+                            <p>Jumlah: 1</p>
+                            <span>Rp300.000</span>
                         </div>
-                    </label>
+                    </div>
+
+                    <div class="summary-line">
+                        <span>Subtotal Produk</span>
+                        <strong>Rp{{ number_format($subtotal, 0, ',', '.') }}</strong>
+                    </div>
+
+                    <div class="summary-line">
+                        <span>Ongkos Kirim</span>
+                        <strong>Rp{{ number_format($ongkir, 0, ',', '.') }}</strong>
+                    </div>
+
+                    <div class="summary-line total-line">
+                        <span>Total Pembayaran</span>
+                        <strong>Rp{{ number_format($total, 0, ',', '.') }}</strong>
+                    </div>
+
+                    <button type="submit" class="checkout-button">
+                        Konfirmasi Pembayaran
+                    </button>
 
                 </div>
-            </div>
-
-        </div>
-
-        <div class="checkout-right">
-
-            <div class="checkout-card order-summary">
-                <h2>Ringkasan Pembayaran</h2>
-
-                <div class="summary-line">
-                    <span>Subtotal Produk</span>
-                    <strong>Rp300.000</strong>
-                </div>
-
-                <div class="summary-line">
-                    <span>Ongkos Kirim</span>
-                    <strong id="payment-shipping">
-                        Rp{{ number_format($ongkir ?? 0, 0, ',', '.') }}
-                    </strong>
-                </div>
-
-                <div class="summary-line">
-                    <span>Ekspedisi</span>
-                    <strong>{{ $namaEkspedisi ?? '-' }}</strong>
-                </div>
-
-                <div class="summary-line total-line">
-                    <span>Total Pembayaran</span>
-                    <strong id="payment-total">
-                        Rp{{ number_format(300000 + ($ongkir ?? 0), 0, ',', '.') }}
-                    </strong>
-                </div>
-
-                <button
-                    type="button"
-                    class="checkout-button"
-                >
-                    Konfirmasi Pembayaran
-                </button>
-
-                <p class="simulation-note">
-                </p>
 
             </div>
 
         </div>
-
-    </div>
+    </form>
 
 </div>
 

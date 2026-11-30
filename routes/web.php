@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -34,28 +35,53 @@ Route::prefix('admin')->group(function () {
     Route::resource('ekspedisi', EkspedisiController::class);
 });
 
-// CUSTOMER - CHECKOUT
 Route::get('/customer/checkout', function () {
     $ekspedisis = Ekspedisi::orderBy('tarif', 'asc')->get();
 
     return view('customer.checkout.index', compact('ekspedisis'));
 })->name('customer.checkout');
 
-
-
-Route::get('/customer/pembayaran', function () {
-
-    $ongkir = max(0, (int) request('ongkir', 0));
-    $namaEkspedisi = request('namaEkspedisi', '-');
-
-    return view('customer.checkout.pembayaran', [
-        'ongkir' => $ongkir,
-        'namaEkspedisi' => $namaEkspedisi,
+Route::post('/customer/pembayaran', function () {
+    $validated = request()->validate([
+        'ekspedisi_id' => 'required|exists:ekspedisis,id',
     ]);
 
+    $ekspedisi = Ekspedisi::findOrFail($validated['ekspedisi_id']);
+
+    $subtotal = 300000;
+    $ongkir = $ekspedisi->tarif;
+    $total = $subtotal + $ongkir;
+
+    session([
+        'checkout' => [
+            'subtotal' => $subtotal,
+            'ongkir' => $ongkir,
+            'total' => $total,
+            'namaEkspedisi' => $ekspedisi->nama_ekspedisi . ' - ' . $ekspedisi->layanan,
+        ],
+    ]);
+
+    return view('customer.checkout.pembayaran', [
+        'subtotal' => $subtotal,
+        'ongkir' => $ongkir,
+        'total' => $total,
+        'namaEkspedisi' => $ekspedisi->nama_ekspedisi . ' - ' . $ekspedisi->layanan,
+    ]);
 })->name('customer.pembayaran');
 
+Route::post('/customer/konfirmasi', function () {
+    $validated = request()->validate([
+        'metode_pembayaran' => 'required|in:Transfer Bank,E-Wallet,COD',
+    ]);
 
-Route::get('/customer/konfirmasi', function () {
-    return view('customer.checkout.konfirmasi');
+    $checkout = session('checkout');
+
+    if (!$checkout) {
+        return redirect()->route('customer.checkout');
+    }
+
+    return view('customer.checkout.konfirmasi', [
+        'checkout' => $checkout,
+        'metodePembayaran' => $validated['metode_pembayaran'],
+    ]);
 })->name('customer.konfirmasi');
