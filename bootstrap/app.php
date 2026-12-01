@@ -16,7 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => RoleMiddleware::class,
-        ]);
+        ]); // Tujuan user yang sudah login saat buka /login atau /register
+    $middleware->redirectUsersTo(function (Request $request) {
+        return $request->user()?->role === 'admin'
+            ? route('dashboard')
+            : route('customer.dashboard');
+    });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
