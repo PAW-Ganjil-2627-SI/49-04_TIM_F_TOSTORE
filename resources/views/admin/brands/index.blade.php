@@ -1,52 +1,53 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Manajemen Brand')
 @section('page-heading', 'Manajemen Brand')
 
-@push('styles')
-<link rel="stylesheet" href="{{ asset('css/brands.css') }}">
-@endpush
-
 @section('content')
 
-<div class="brand-page">
+<div class="admin-brand-page">
 
-    <div class="brand-page-header">
+    <div class="admin-brand-header">
         <div>
-            <h2>Daftar Brand</h2>
+            <span class="admin-section-label">MANAJEMEN KATALOG</span>
+            <h1>Daftar Brand</h1>
             <p>Kelola seluruh brand yang tersedia di ToStore.</p>
         </div>
 
-        <a href="{{ route('brands.create') }}" class="brand-btn-primary">
+        <a href="{{ route('brands.create') }}" class="admin-brand-add">
             + Tambah Brand
         </a>
     </div>
 
-    @if(session('success'))
-        <div class="brand-alert-success">
-            {{ session('success') }}
+    <div class="admin-brand-summary">
+        <div>
+            <span>Total Brand</span>
+            <strong>{{ $brands->total() }}</strong>
         </div>
-    @endif
+        <div>
+            <span>Halaman</span>
+            <strong>{{ $brands->currentPage() }}</strong>
+        </div>
+    </div>
 
-    <div class="brand-card">
+    <div class="admin-brand-table">
 
-        <div class="brand-card-header">
+        <div class="admin-brand-table-heading">
             <div>
                 <h3>Data Brand</h3>
-                <p>Daftar brand yang terdaftar dalam sistem.</p>
+                <p>Daftar brand yang terdaftar dalam sistem ToStore.</p>
             </div>
 
-            <span class="brand-total">
-                Total: {{ $brands->total() }} Brand
+            <span class="admin-brand-total">
+                {{ $brands->total() }} Brand
             </span>
         </div>
 
-        <div class="brand-table-wrapper">
-            <table class="brand-table">
+        <div class="admin-brand-table-wrapper">
+            <table>
                 <thead>
                     <tr>
-                        <th>No</th>
+                        <th>No.</th>
                         <th>Logo</th>
                         <th>Nama Brand</th>
                         <th>Slug</th>
@@ -66,42 +67,42 @@
                                     <img
                                         src="{{ asset('storage/' . $brand->logo) }}"
                                         alt="{{ $brand->name }}"
-                                        class="brand-logo"
+                                        class="admin-brand-logo"
                                     >
                                 @else
-                                    <div class="brand-logo-placeholder">
+                                    <div class="admin-brand-logo-placeholder">
                                         {{ strtoupper(substr($brand->name, 0, 1)) }}
                                     </div>
                                 @endif
                             </td>
 
-                            <td class="brand-name">
+                            <td class="admin-brand-name">
                                 {{ $brand->name }}
                             </td>
 
                             <td>{{ $brand->slug }}</td>
 
-                            <td>
+                            <td class="admin-brand-description">
                                 {{ $brand->description ?: '-' }}
                             </td>
 
                             <td>
                                 @if($brand->is_active)
-                                    <span class="brand-status active">
+                                    <span class="admin-brand-status active">
                                         Aktif
                                     </span>
                                 @else
-                                    <span class="brand-status inactive">
+                                    <span class="admin-brand-status inactive">
                                         Tidak Aktif
                                     </span>
                                 @endif
                             </td>
 
                             <td>
-                                <div class="brand-action-group">
+                                <div class="admin-brand-actions">
                                     <a
                                         href="{{ route('brands.edit', $brand->id) }}"
-                                        class="brand-btn-edit"
+                                        class="admin-brand-edit"
                                     >
                                         Edit
                                     </a>
@@ -114,7 +115,7 @@
                                         @csrf
                                         @method('DELETE')
 
-                                        <button type="submit" class="brand-btn-delete">
+                                        <button type="submit" class="admin-brand-delete">
                                             Hapus
                                         </button>
                                     </form>
@@ -123,14 +124,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7">
-                                <div class="brand-empty">
-                                    <h3>Belum Ada Brand</h3>
-                                    <p>Silakan tambahkan brand pertama kamu.</p>
-                                    <a href="{{ route('brands.create') }}" class="brand-btn-primary">
-                                        + Tambah Brand
-                                    </a>
-                                </div>
+                            <td colspan="7" class="admin-brand-empty">
+                                <h3>Belum Ada Brand</h3>
+                                <p>Silakan tambahkan brand pertama kamu.</p>
+                                <a href="{{ route('brands.create') }}" class="admin-brand-add">
+                                    + Tambah Brand
+                                </a>
                             </td>
                         </tr>
                     @endforelse
@@ -138,11 +137,12 @@
             </table>
         </div>
 
-        <div class="brand-pagination">
+        <div class="admin-brand-pagination">
             {{ $brands->links() }}
         </div>
 
     </div>
+
 </div>
 
 @endsection

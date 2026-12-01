@@ -45,24 +45,26 @@ Route::middleware('guest')->group(function () {
 });
 
 // Fitur akun pembeli
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Profil
-    Route::get('/profil', [ProfileController::class, 'index'])->name('profil.index');
-    Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
-    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
+    Route::middleware('role:customer')->group(function () {
+        Route::get('/profil', [ProfileController::class, 'index'])->name('profil.index');
+        Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+        Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
 
-    // Alamat pengiriman
-    Route::get('/alamat', [AlamatPengirimanController::class, 'index'])->name('alamat.index');
-    Route::post('/alamat', [AlamatPengirimanController::class, 'store'])->name('alamat.store');
-    Route::put('/alamat/{id}', [AlamatPengirimanController::class, 'update'])->name('alamat.update');
-    Route::delete('/alamat/{id}', [AlamatPengirimanController::class, 'destroy'])->name('alamat.destroy');
-    Route::put('/alamat/{id}/default', [AlamatPengirimanController::class, 'setDefault'])->name('alamat.default');
+        Route::get('/alamat', [AlamatPengirimanController::class, 'index'])->name('alamat.index');
+        Route::post('/alamat', [AlamatPengirimanController::class, 'store'])->name('alamat.store');
+        Route::put('/alamat/{id}', [AlamatPengirimanController::class, 'update'])->name('alamat.update');
+        Route::delete('/alamat/{id}', [AlamatPengirimanController::class, 'destroy'])->name('alamat.destroy');
+        Route::put('/alamat/{id}/default', [AlamatPengirimanController::class, 'setDefault'])->name('alamat.default');
+    });
 });
 
+
 // Admin
-Route::prefix('admin')->group(function () {
+Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/', function () {
         return view('admin.dashboard', [
             'productCount' => Product::count(),
@@ -125,7 +127,7 @@ Route::get('/customer/checkout', function () {
         'ekspedisis',
         'alamat'
     ));
-})->name('customer.checkout');
+})->middleware(['auth', 'role:customer'])->name('customer.checkout');
 
 
 Route::post('/customer/pembayaran', function () {
@@ -205,7 +207,7 @@ Route::post('/customer/pembayaran', function () {
         'namaEkspedisi' => $checkout['namaEkspedisi'],
         'alamat' => $alamat,
     ]);
-})->middleware('auth')->name('customer.pembayaran');
+})->middleware(['auth', 'role:customer'])->name('customer.pembayaran');
 
 
 Route::post('/customer/konfirmasi', function () {
@@ -225,7 +227,7 @@ Route::post('/customer/konfirmasi', function () {
         'checkout' => $checkout,
         'metodePembayaran' => $validated['metode_pembayaran'],
     ]);
-})->name('customer.konfirmasi');
+})->middleware(['auth', 'role:customer'])->name('customer.konfirmasi');
 
 Route::get('/produk', [CustomerProductController::class, 'index'])
     ->name('customer.products.index');
@@ -240,7 +242,7 @@ Route::put('/keranjang/{id}', [CartController::class, 'update'])
 Route::delete('/keranjang/{id}', [CartController::class, 'destroy'])
     ->name('customer.cart.destroy');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/pesanan', [OrderController::class, 'store'])
         ->name('customer.pesanan.store');
 
