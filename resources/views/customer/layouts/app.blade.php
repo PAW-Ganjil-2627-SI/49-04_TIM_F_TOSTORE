@@ -35,8 +35,23 @@
 
             <nav class="customer-nav">
                 <a href="{{ route('customer.dashboard') }}">Beranda</a>
-                <a href="#">Keranjang</a>
-                <a href="#">Akun</a>
+                <a href="{{ url('/produk') }}">Produk</a>
+                <a href="{{ url('/keranjang') }}">Keranjang</a>
+                @auth
+                    <a href="{{ route('profil.index') }}">Profil</a>
+
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="navbar-logout">
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}">Masuk</a>
+                    <a href="{{ route('register') }}" class="navbar-register">
+                        Daftar
+                    </a>
+                @endauth
             </nav>
 
         </div>
