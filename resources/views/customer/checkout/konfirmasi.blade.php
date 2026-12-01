@@ -1,4 +1,3 @@
-
 @extends('customer.layouts.app')
 
 @section('title', 'Konfirmasi Pembayaran')
@@ -60,6 +59,12 @@
                 <span>Subtotal Produk</span>
                 <strong>
                     Rp{{ number_format($order->subtotal, 0, ',', '.') }}
+                </strong>
+            </div>
+            <div class="summary-line">
+                <span>Diskon Otomatis</span>
+                <strong style="color: #16a34a;">
+                    -Rp{{number_format($order->diskon ?? 0, 0, ',', '.') }}
                 </strong>
             </div>
 
