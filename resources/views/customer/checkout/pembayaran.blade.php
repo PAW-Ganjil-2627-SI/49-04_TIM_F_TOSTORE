@@ -1,4 +1,3 @@
-
 @extends('customer.layouts.app')
 
 @section('title', 'Pembayaran')
@@ -12,7 +11,7 @@
         <p>Periksa rincian pesanan dan pilih metode pembayaran.</p>
     </div>
 
-    <form action="{{ route('customer.konfirmasi') }}" method="POST">
+    <form action="{{ route('customer.pesanan.store') }}" method="POST">
         @csrf
 
         <div class="checkout-container">
@@ -23,15 +22,27 @@
                     <h2>Informasi Pengiriman</h2>
 
                     <div class="address-box">
-                        <strong>Naili Samrotul Masroh</strong>
-                        <span>0812-3456-7890</span>
+                        @if ($alamat)
+                        <strong>{{ $alamat->nama_penerima }}</strong>
+                        <span>{{ $alamat->telepon_penerima }}</span>
 
                         <p>
-                            Jl. Telekomunikasi, Terusan Buahbatu,
-                            Kabupaten Bandung, Jawa Barat.
+                            {{ $alamat->alamat_lengkap }},
+                            {{ $alamat->kota }},
+                            {{ $alamat->provinsi }},
+                            {{ $alamat->kode_pos }}
                         </p>
 
-                        <span class="address-label">Alamat Utama</span>
+                        <span class="address-label">
+                            {{ $alamat->label }}
+                            @if ($alamat->is_default)
+                            (Alamat Utama)
+                            @endif
+                        </span>
+                        @else
+                        <p>Belum ada alamat pengiriman.</p>
+                        <a href="{{ route('alamat.index') }}">Tambah Alamat</a>
+                        @endif
                     </div>
 
                     <div class="payment-shipping-info">
@@ -53,7 +64,11 @@
                     <div class="payment-options">
 
                         <label class="payment-option">
-                            <input type="radio" name="metode_pembayaran" value="Transfer Bank" required>
+                            <input
+                                type="radio"
+                                name="metode_pembayaran"
+                                value="Transfer Bank"
+                                required>
                             <div>
                                 <strong>Transfer Bank</strong>
                                 <p>Melalui transfer rekening bank.</p>
@@ -61,7 +76,10 @@
                         </label>
 
                         <label class="payment-option">
-                            <input type="radio" name="metode_pembayaran" value="E-Wallet">
+                            <input
+                                type="radio"
+                                name="metode_pembayaran"
+                                value="E-Wallet">
                             <div>
                                 <strong>E-Wallet</strong>
                                 <p>Melalui dompet digital.</p>
@@ -69,7 +87,10 @@
                         </label>
 
                         <label class="payment-option">
-                            <input type="radio" name="metode_pembayaran" value="COD">
+                            <input
+                                type="radio"
+                                name="metode_pembayaran"
+                                value="COD">
                             <div>
                                 <strong>Cash on Delivery (COD)</strong>
                                 <p>Bayar ketika pesanan diterima.</p>
@@ -79,7 +100,7 @@
                     </div>
 
                     @error('metode_pembayaran')
-                        <p class="error-message">{{ $message }}</p>
+                    <p class="error-message">{{ $message }}</p>
                     @enderror
 
                     <p class="simulation-note">
@@ -94,19 +115,60 @@
                 <div class="checkout-card order-summary">
                     <h2>Ringkasan Pembayaran</h2>
 
+                    @php
+                    $cart = session()->get('cart', []);
+                    $productIds = array_keys($cart);
+
+                    $products = \App\Models\Product::with('images')
+                    ->whereIn('id', $productIds)
+                    ->where('status', 'active')
+                    ->get();
+                    $diskon = 0;
+
+                    if ($subtotal > 100000) {
+                    $diskon = max($subtotal * 0.20, 20000);
+                    }
+
+                    $total = $subtotal - $diskon + $ongkir;
+                    @endphp
+
+                    @foreach ($products as $product)
+                    @php
+                    $quantity = $cart[$product->id]['quantity'] ?? 1;
+                    $image = $product->images->first();
+                    @endphp
+
                     <div class="product-summary">
-                        <div class="product-placeholder">Produk</div>
+                        <div class="product-placeholder">
+                            @if ($image)
+                            <img
+                                src="{{ asset('storage/' . $image->image_path) }}"
+                                alt="{{ $product->name }}">
+                            @else
+                            Produk
+                            @endif
+                        </div>
 
                         <div>
-                            <strong>Wireless Headphone</strong>
-                            <p>Jumlah: 1</p>
-                            <span>Rp300.000</span>
+                            <strong>{{ $product->name }}</strong>
+                            <p>Jumlah: {{ $quantity }}</p>
+                            <span>
+                                Rp{{ number_format($product->price * $quantity, 0, ',', '.') }}
+                            </span>
                         </div>
                     </div>
+                    @endforeach
 
                     <div class="summary-line">
                         <span>Subtotal Produk</span>
                         <strong>Rp{{ number_format($subtotal, 0, ',', '.') }}</strong>
+                    </div>
+
+                    <div class="summary-line">
+                        <span>Diskon Otomatis</span>
+                        <strong style="color: #16a34a;">
+                            -Rp{{ number_format($diskon, 0, ',', '.') }}
+                        </strong>
                     </div>
 
                     <div class="summary-line">
@@ -122,6 +184,10 @@
                     <button type="submit" class="checkout-button">
                         Konfirmasi Pembayaran
                     </button>
+
+                    <p class="simulation-note">
+                        Pembayaran ini masih berupa simulasi proyek.
+                    </p>
 
                 </div>
 

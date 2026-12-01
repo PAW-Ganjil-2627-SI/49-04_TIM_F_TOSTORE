@@ -25,7 +25,10 @@ class CheckoutController extends Controller
         if ($request->has('edit')) {
             $editOrder = Order::with('items')->find($request->edit);
             if ($editOrder) {
-                $selectedProducts = $editOrder->items->pluck('product_id')->map(fn($id) => (int)$id)->toArray();
+                $selectedProducts = $editOrder->items()
+                    ->pluck('product_id')
+                    ->map(fn($id) => (int) $id)
+                    ->toArray();
                 $selectedVoucherId = (int)$editOrder->voucher_id;
             }
         }

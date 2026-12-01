@@ -11,6 +11,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AlamatPengirimanController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
+use App\Models\AlamatPengiriman;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Brand;
@@ -81,38 +83,130 @@ Route::prefix('admin')->group(function () {
 });
 
 Route::get('/customer/checkout', function () {
-    $ekspedisis = Ekspedisi::orderBy('tarif', 'asc')->get();
+    $cart = session()->get('cart', []);
 
-    return view('customer.checkout.index', compact('ekspedisis'));
+    if (empty($cart)) {
+        return redirect()
+            ->route('customer.cart.index')
+            ->with('error', 'Keranjang kamu masih kosong.');
+    }
+
+    $productIds = array_keys($cart);
+
+    $products = Product::with('images')
+        ->whereIn('id', $productIds)
+        ->where('status', 'active')
+        ->get();
+
+    if ($products->isEmpty()) {
+        return redirect()
+            ->route('customer.cart.index')
+            ->with('error', 'Tidak ada produk yang tersedia.');
+    }
+
+    $subtotal = 0;
+
+    foreach ($products as $product) {
+        $quantity = $cart[$product->id]['quantity'] ?? 1;
+        $subtotal += $product->price * $quantity;
+    }
+    $ekspedisis = Ekspedisi::orderBy('tarif', 'asc')->get();
+    $userId = request()->user()->id;
+
+    $alamat = AlamatPengiriman::where('user_id', $userId)
+        ->orderByDesc('is_default')
+        ->latest()
+        ->first();
+
+    return view('customer.checkout.index', compact(
+        'cart',
+        'products',
+        'subtotal',
+        'ekspedisis',
+        'alamat'
+    ));
 })->name('customer.checkout');
+
 
 Route::post('/customer/pembayaran', function () {
     $validated = request()->validate([
         'ekspedisi_id' => 'required|exists:ekspedisis,id',
     ]);
 
-    $ekspedisi = Ekspedisi::findOrFail($validated['ekspedisi_id']);
+    $cart = session()->get('cart', []);
 
-    $subtotal = 300000;
+    if (empty($cart)) {
+        return redirect()
+            ->route('customer.cart.index')
+            ->with('error', 'Keranjang kamu masih kosong.');
+    }
+
+    $productIds = array_keys($cart);
+
+    $products = Product::whereIn('id', $productIds)
+        ->where('status', 'active')
+        ->get();
+
+    if ($products->isEmpty()) {
+        return redirect()
+            ->route('customer.cart.index')
+            ->with('error', 'Produk di keranjang tidak tersedia.');
+    }
+
+    $subtotal = 0;
+
+    foreach ($products as $product) {
+        $quantity = $cart[$product->id]['quantity'] ?? 1;
+        $subtotal += $product->price * $quantity;
+    }
+
+    $checkoutProducts = [];
+
+    foreach ($products as $product) {
+        $quantity = $cart[$product->id]['quantity'] ?? 1;
+
+        $checkoutProducts[] = [
+            'name' => $product->name,
+            'quantity' => $quantity,
+            'subtotal' => $product->price * $quantity,
+        ];
+    }
+    $ekspedisi = Ekspedisi::findOrFail($validated['ekspedisi_id']);
+    $alamat = AlamatPengiriman::where(
+        'user_id',
+        request()->user()->id
+    )
+        ->orderByDesc('is_default')
+        ->latest()
+        ->first();
+
+    if (!$alamat) {
+        return redirect()
+            ->route('alamat.index')
+            ->with('error', 'Tambahkan alamat pengiriman terlebih dahulu.');
+    }
     $ongkir = $ekspedisi->tarif;
     $total = $subtotal + $ongkir;
 
-    session([
-        'checkout' => [
-            'subtotal' => $subtotal,
-            'ongkir' => $ongkir,
-            'total' => $total,
-            'namaEkspedisi' => $ekspedisi->nama_ekspedisi . ' - ' . $ekspedisi->layanan,
-        ],
-    ]);
+    $checkout = [
+        'products' => $checkoutProducts,
+        'subtotal' => $subtotal,
+        'ongkir' => $ongkir,
+        'total' => $total,
+        'namaEkspedisi' => $ekspedisi->nama_ekspedisi . ' - ' . $ekspedisi->layanan,
+    ];
+
+    session(['checkout' => $checkout]);
 
     return view('customer.checkout.pembayaran', [
         'subtotal' => $subtotal,
         'ongkir' => $ongkir,
         'total' => $total,
-        'namaEkspedisi' => $ekspedisi->nama_ekspedisi . ' - ' . $ekspedisi->layanan,
+        'namaEkspedisi' => $checkout['namaEkspedisi'],
+        'alamat' => $alamat,
     ]);
-})->name('customer.pembayaran');
+})->middleware('auth')->name('customer.pembayaran');
+
 
 Route::post('/customer/konfirmasi', function () {
     $validated = request()->validate([
@@ -124,18 +218,38 @@ Route::post('/customer/konfirmasi', function () {
     if (!$checkout) {
         return redirect()->route('customer.checkout');
     }
+    session()->forget('cart');
+    session()->forget('checkout');
 
     return view('customer.checkout.konfirmasi', [
         'checkout' => $checkout,
         'metodePembayaran' => $validated['metode_pembayaran'],
     ]);
 })->name('customer.konfirmasi');
+
 Route::get('/produk', [CustomerProductController::class, 'index'])
     ->name('customer.products.index');
 Route::get('/produk/{slug}', [CustomerProductController::class, 'show'])
     ->name('customer.products.show');
 Route::get('/keranjang', [CartController::class, 'index'])
     ->name('customer.cart.index');
-
 Route::post('/keranjang', [CartController::class, 'store'])
     ->name('customer.cart.store');
+Route::put('/keranjang/{id}', [CartController::class, 'update'])
+    ->name('customer.cart.update');
+Route::delete('/keranjang/{id}', [CartController::class, 'destroy'])
+    ->name('customer.cart.destroy');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/pesanan', [OrderController::class, 'store'])
+        ->name('customer.pesanan.store');
+
+    Route::post('/pesanan/{id}/simulasi-pembayaran', [OrderController::class, 'simulatePayment'])
+        ->name('customer.pesanan.simulasi');
+
+    Route::get('/pesanan/{id}/menunggu', [OrderController::class, 'waiting'])
+        ->name('customer.pesanan.menunggu');
+
+    Route::get('/pesanan/{id}/cod', [OrderController::class, 'cod'])
+        ->name('customer.pesanan.cod');
+});

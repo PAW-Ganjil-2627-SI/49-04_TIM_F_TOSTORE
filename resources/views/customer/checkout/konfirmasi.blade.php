@@ -1,4 +1,3 @@
-
 @extends('customer.layouts.app')
 
 @section('title', 'Konfirmasi Pembayaran')
@@ -9,7 +8,7 @@
 
     <div class="checkout-heading">
         <h1>Konfirmasi Pembayaran</h1>
-        <p>Pesanan kamu berhasil diproses dalam simulasi checkout.</p>
+        <p>Pesanan kamu berhasil dibayar dan dikonfirmasi.</p>
     </div>
 
     <div class="checkout-card confirmation-card">
@@ -28,43 +27,69 @@
         <div class="confirmation-details">
 
             <div class="summary-line">
-                <span>Produk</span>
-                <strong>Wireless Headphone</strong>
+                <span>Nomor Pesanan</span>
+                <strong>{{ $order->nomor_pesanan }}</strong>
             </div>
+
+            @foreach ($order->items as $item)
+            <div class="summary-line">
+                <span>{{ $item->nama_produk }} ({{ $item->jumlah }}x)</span>
+                <strong>
+                    Rp{{ number_format($item->subtotal, 0, ',', '.') }}
+                </strong>
+            </div>
+            @endforeach
 
             <div class="summary-line">
                 <span>Jasa Ekspedisi</span>
-                <strong>{{ $checkout['namaEkspedisi'] }}</strong>
+                <strong>{{ $order->nama_ekspedisi }}</strong>
             </div>
 
             <div class="summary-line">
                 <span>Metode Pembayaran</span>
-                <strong>{{ $metodePembayaran }}</strong>
+                <strong>{{ $order->metode_pembayaran }}</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Status Pembayaran</span>
+                <strong>Berhasil Dibayar</strong>
             </div>
 
             <div class="summary-line">
                 <span>Subtotal Produk</span>
-                <strong>Rp{{ number_format($checkout['subtotal'], 0, ',', '.') }}</strong>
+                <strong>
+                    Rp{{ number_format($order->subtotal, 0, ',', '.') }}
+                </strong>
+            </div>
+            <div class="summary-line">
+                <span>Diskon Otomatis</span>
+                <strong style="color: #16a34a;">
+                    -Rp{{number_format($order->diskon ?? 0, 0, ',', '.') }}
+                </strong>
             </div>
 
             <div class="summary-line">
                 <span>Ongkos Kirim</span>
-                <strong>Rp{{ number_format($checkout['ongkir'], 0, ',', '.') }}</strong>
+                <strong>
+                    Rp{{ number_format($order->ongkir, 0, ',', '.') }}
+                </strong>
             </div>
 
             <div class="summary-line total-line">
                 <span>Total Pembayaran</span>
-                <strong>Rp{{ number_format($checkout['total'], 0, ',', '.') }}</strong>
+                <strong>
+                    Rp{{ number_format($order->total, 0, ',', '.') }}
+                </strong>
             </div>
 
         </div>
 
         <p class="simulation-note">
-            Halaman ini merupakan simulasi konfirmasi pembayaran untuk keperluan proyek.
+            Pembayaran telah diverifikasi oleh sistem ToStore.
         </p>
 
-        <a href="{{ route('customer.checkout') }}" class="checkout-button">
-            Kembali ke Checkout
+        <a href="{{ route('customer.dashboard') }}" class="checkout-button">
+            Kembali ke Beranda
         </a>
 
     </div>
