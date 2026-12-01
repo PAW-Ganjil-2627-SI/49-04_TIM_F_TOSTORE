@@ -1,4 +1,3 @@
-
 @extends('customer.layouts.app')
 
 @section('title', 'Checkout')
@@ -23,17 +22,32 @@
                     <h2>Alamat Pengiriman</h2>
 
                     <div class="address-box">
+                        @if ($alamat)
                         <div>
-                            <strong>Naili Samrotul Masroh</strong>
-                            <span>0812-3456-7890</span>
+                            <strong>{{ $alamat->nama_penerima }}</strong>
+                            <span>{{ $alamat->telepon_penerima }}</span>
                         </div>
 
                         <p>
-                            Jl. Telekomunikasi, Terusan Buahbatu,
-                            Kabupaten Bandung, Jawa Barat.
+                            {{ $alamat->alamat_lengkap }},
+                            {{ $alamat->kota }},
+                            {{ $alamat->provinsi }},
+                            {{ $alamat->kode_pos }}
                         </p>
 
-                        <span class="address-label">Alamat Utama</span>
+                        <span class="address-label">
+                            {{ $alamat->label }}
+                            @if ($alamat->is_default)
+                            (Alamat Utama)
+                            @endif
+                        </span>
+                        @else
+                        <p>Belum ada alamat pengiriman.</p>
+
+                        <a href="{{ route('alamat.index') }}">
+                            Tambahkan Alamat
+                        </a>
+                        @endif
                     </div>
                 </div>
 
@@ -46,37 +60,36 @@
 
                     <div class="shipping-options">
                         @forelse ($ekspedisis as $ekspedisi)
-                            <label class="shipping-option">
-                                <input
-                                    type="radio"
-                                    name="ekspedisi_id"
-                                    value="{{ $ekspedisi->id }}"
-                                    required
-                                >
+                        <label class="shipping-option">
+                            <input
+                                type="radio"
+                                name="ekspedisi_id"
+                                value="{{ $ekspedisi->id }}"
+                                required>
 
-                                <div class="shipping-info">
-                                    <div>
-                                        <strong>{{ $ekspedisi->nama_ekspedisi }}</strong>
-                                        <span>{{ $ekspedisi->layanan }}</span>
-                                    </div>
-
-                                    <p>
-                                        Zona: {{ $ekspedisi->zona }}
-                                        | Estimasi: {{ $ekspedisi->estimasi }}
-                                    </p>
+                            <div class="shipping-info">
+                                <div>
+                                    <strong>{{ $ekspedisi->nama_ekspedisi }}</strong>
+                                    <span>{{ $ekspedisi->layanan }}</span>
                                 </div>
 
-                                <strong class="shipping-price">
-                                    Rp{{ number_format($ekspedisi->tarif, 0, ',', '.') }}
-                                </strong>
-                            </label>
+                                <p>
+                                    Zona: {{ $ekspedisi->zona }}
+                                    | Estimasi: {{ $ekspedisi->estimasi }}
+                                </p>
+                            </div>
+
+                            <strong class="shipping-price">
+                                Rp{{ number_format($ekspedisi->tarif, 0, ',', '.') }}
+                            </strong>
+                        </label>
                         @empty
-                            <p>Belum ada jasa ekspedisi yang tersedia.</p>
+                        <p>Belum ada jasa ekspedisi yang tersedia.</p>
                         @endforelse
                     </div>
 
                     @error('ekspedisi_id')
-                        <p class="error-message">{{ $message }}</p>
+                    <p class="error-message">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -87,19 +100,36 @@
                 <div class="checkout-card order-summary">
                     <h2>Ringkasan Pesanan</h2>
 
+                    @foreach ($products as $product)
+                    @php
+                    $quantity = $cart[$product->id]['quantity'] ?? 1;
+                    $image = $product->images->first();
+                    @endphp
+
                     <div class="product-summary">
-                        <div class="product-placeholder">Produk</div>
+                        <div class="product-placeholder">
+                            @if ($image)
+                            <img
+                                src="{{ asset('storage/' . $image->image_path) }}"
+                                alt="{{ $product->name }}">
+                            @else
+                            Produk
+                            @endif
+                        </div>
 
                         <div>
-                            <strong>Wireless Headphone</strong>
-                            <p>Jumlah: 1</p>
-                            <span>Rp300.000</span>
+                            <strong>{{ $product->name }}</strong>
+                            <p>Jumlah: {{ $quantity }}</p>
+                            <span>
+                                Rp{{ number_format($product->price * $quantity, 0, ',', '.') }}
+                            </span>
                         </div>
                     </div>
+                    @endforeach
 
                     <div class="summary-line">
                         <span>Subtotal Produk</span>
-                        <strong>Rp300.000</strong>
+                        <strong>Rp{{ number_format($subtotal, 0, ',', '.') }}</strong>
                     </div>
 
                     <div class="summary-line">
@@ -116,7 +146,7 @@
                         type="submit"
                         class="checkout-button"
                         @if ($ekspedisis->isEmpty()) disabled @endif
-                    >
+                        >
                         Lanjut ke Pembayaran
                     </button>
 

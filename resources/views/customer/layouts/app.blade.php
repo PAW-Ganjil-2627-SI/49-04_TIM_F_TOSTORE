@@ -36,7 +36,7 @@
             <nav class="customer-nav">
                 <a href="{{ route('customer.dashboard') }}">Beranda</a>
                 <a href="{{ url('/produk') }}">Produk</a>
-                <a href="{{ url('/keranjang') }}">Keranjang</a>
+                <a href="{{ route('customer.cart.index') }}">Keranjang</a>
                 @auth
                     <a href="{{ route('profil.index') }}">Profil</a>
 

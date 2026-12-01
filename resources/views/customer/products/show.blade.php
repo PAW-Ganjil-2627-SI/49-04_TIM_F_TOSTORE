@@ -91,11 +91,6 @@
                     Tambah ke Keranjang
                 </button>
             </form>
-
-            <p class="detail-cart-note">
-                Fitur keranjang akan diaktifkan pada tahap berikutnya.
-            </p>
-
         </div>
     </div>
 </div>
