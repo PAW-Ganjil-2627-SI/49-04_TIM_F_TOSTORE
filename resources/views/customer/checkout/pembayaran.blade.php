@@ -123,6 +123,13 @@
                     ->whereIn('id', $productIds)
                     ->where('status', 'active')
                     ->get();
+                    $diskon = 0;
+
+                    if ($subtotal > 100000) {
+                    $diskon = max($subtotal * 0.20, 20000);
+                    }
+
+                    $total = $subtotal - $diskon + $ongkir;
                     @endphp
 
                     @foreach ($products as $product)
@@ -155,6 +162,13 @@
                     <div class="summary-line">
                         <span>Subtotal Produk</span>
                         <strong>Rp{{ number_format($subtotal, 0, ',', '.') }}</strong>
+                    </div>
+
+                    <div class="summary-line">
+                        <span>Diskon Otomatis</span>
+                        <strong style="color: #16a34a;">
+                            -Rp{{ number_format($diskon, 0, ',', '.') }}
+                        </strong>
                     </div>
 
                     <div class="summary-line">

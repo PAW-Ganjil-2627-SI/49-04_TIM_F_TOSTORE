@@ -19,6 +19,7 @@ class Order extends Model
         'status_pembayaran',
         'status_pesanan',
         'subtotal',
+        'diskon',
         'ongkir',
         'total',
         'nama_ekspedisi',

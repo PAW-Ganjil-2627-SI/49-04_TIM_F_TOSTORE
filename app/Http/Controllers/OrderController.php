@@ -68,7 +68,16 @@ class OrderController extends Controller
         }
 
         $ongkir = $checkout['ongkir'];
-        $total = $subtotal + $ongkir;
+        $diskon = 0;
+
+        if ($subtotal > 100000) {
+            $diskon = max(
+                $subtotal * 0.20,
+                20000
+            );
+        }
+
+        $total = $subtotal - $diskon + $ongkir;
 
         $order = DB::transaction(function () use (
             $user,
@@ -79,6 +88,7 @@ class OrderController extends Controller
             $statusPembayaran,
             $statusPesanan,
             $subtotal,
+            $diskon,
             $ongkir,
             $total,
             $checkout
@@ -97,6 +107,7 @@ class OrderController extends Controller
                 'status_pembayaran' => $statusPembayaran,
                 'status_pesanan' => $statusPesanan,
                 'subtotal' => $subtotal,
+                'diskon' => $diskon,
                 'ongkir' => $ongkir,
                 'total' => $total,
                 'nama_ekspedisi' => $checkout['namaEkspedisi'],
