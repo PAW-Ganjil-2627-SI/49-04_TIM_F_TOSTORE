@@ -12,8 +12,20 @@ use App\Models\Brand;
 use App\Models\Ekspedisi;
 
 Route::get('/', function () {
-    return redirect()->route('products.index');
-});
+    $products = Product::with(['category', 'brand', 'images' => function ($query) {
+        $query->orderByDesc('is_primary');
+    }])
+        ->where('status', 'active')
+        ->latest()
+        ->take(8)
+        ->get();
+
+    $categories = Category::where('is_active', true)
+        ->orderBy('name')
+        ->get();
+
+    return view('customer.dashboard', compact('products', 'categories'));
+})->name('customer.dashboard');
 
 Route::prefix('admin')->group(function () {
     Route::get('/', function () {

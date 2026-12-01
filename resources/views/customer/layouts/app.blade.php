@@ -12,21 +12,29 @@
 </head>
 <body>
 
-    <!-- Navbar Customer -->
     <header class="customer-navbar">
         <div class="navbar-container">
 
-            <a href="#" class="customer-logo">
+            <a href="{{ route('customer.dashboard') }}" class="customer-logo">
                 ToStore
             </a>
 
-            <div class="navbar-search">
-                <input type="text" placeholder="Cari produk di ToStore...">
-                <button type="button">Cari</button>
+            <div class="navbar-search" style="display: flex; align-items: center; gap: 8px;">
+                <input
+                    type="text"
+                    placeholder="Cari produk di ToStore..."
+                    style="flex: 1; min-width: 0;"
+                >
+                <button
+                    type="button"
+                    style="padding: 11px 18px; border: none; border-radius: 9px; background: #2879b8; color: white; font-size: 14px; font-weight: 700; cursor: pointer;"
+                >
+                    Cari
+                </button>
             </div>
 
             <nav class="customer-nav">
-                <a href="#">Beranda</a>
+                <a href="{{ route('customer.dashboard') }}">Beranda</a>
                 <a href="#">Keranjang</a>
                 <a href="#">Akun</a>
             </nav>
@@ -34,7 +42,6 @@
         </div>
     </header>
 
-    <!-- Konten Halaman Customer -->
     <main class="customer-main">
         @if(session('success'))
             <div class="customer-alert success">
@@ -51,7 +58,6 @@
         @yield('content')
     </main>
 
-    <!-- Footer -->
     <footer class="customer-footer">
         <p>&copy; {{ date('Y') }} ToStore. All Rights Reserved.</p>
     </footer>
