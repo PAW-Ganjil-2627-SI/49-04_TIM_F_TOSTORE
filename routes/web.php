@@ -2,6 +2,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CustomerProductController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\ProductController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\EkspedisiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AlamatPengirimanController;
+use App\Http\Controllers\CartController;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Brand;
@@ -128,3 +130,12 @@ Route::post('/customer/konfirmasi', function () {
         'metodePembayaran' => $validated['metode_pembayaran'],
     ]);
 })->name('customer.konfirmasi');
+Route::get('/produk', [CustomerProductController::class, 'index'])
+    ->name('customer.products.index');
+Route::get('/produk/{slug}', [CustomerProductController::class, 'show'])
+    ->name('customer.products.show');
+Route::get('/keranjang', [CartController::class, 'index'])
+    ->name('customer.cart.index');
+
+Route::post('/keranjang', [CartController::class, 'store'])
+    ->name('customer.cart.store');
