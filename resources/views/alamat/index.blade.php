@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -70,7 +70,7 @@
 <div class="container">
     <h2>Direktori Alamat Pengiriman</h2>
 
-    <a href="{{ route('profil.index') }}">Kembali ke Profil</a>
+    <a href="{{ route('customer.dashboard') }}">Kembali ke Dashboard</a> | <a href="{{ route('profil.index') }}">Kembali ke Profil</a>
 
     @if (session('success'))
         <p class="success">{{ session('success') }}</p>
